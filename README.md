@@ -1,102 +1,107 @@
-# Smallholder Farm Yield & Drought Risk Model — Kenya 🌾🛰️
+# 🌾 Machakos Farm Yield & Drought Risk Model
 
-Predicting crop yield risk at the ward/county level using satellite vegetation data (NDVI),
-rainfall records, and soil features — built as an end-to-end, deployable data science project.
+**Predicting maize yield risk in a drought-prone Kenyan county using satellite vegetation
+data, rainfall records, and machine learning — deployed as a live, interactive dashboard.**
 
-> **Why this project matters**: Kenya's agriculture sector employs ~40% of the population and is
-> highly climate-sensitive. A tool that flags drought/yield risk early can support farmers, NGOs,
-> and county governments in resource allocation and early warning — a real social-impact use case,
-> not just a Kaggle exercise.
+🔗 **[Live Dashboard](#)** *(add your Streamlit Community Cloud link here)*
+📄 **[Full Case Study](docs/case_study.md)**
 
 ---
 
-## 🎯 Project Goal
+## The problem
 
-Build a model + dashboard that:
-1. Ingests satellite (NDVI) and rainfall data for a chosen Kenyan county/ward
-2. Predicts a **yield-risk score or class** (e.g. Low / Medium / High risk) per season
-3. Visualizes results on an interactive map + dashboard, deployed and shareable via a link
+Machakos County is semi-arid and highly rainfall-dependent — maize yields here have swung
+from as low as **0.31 MT/ha to as high as 0.97 MT/ha** across recent years. Farmers, county
+agriculture officers, and NGOs typically find out a season has failed only after harvest.
 
----
+This project asks a simple question: **can satellite data that's available in near real-time
+flag drought/yield risk early enough to matter?**
 
-## 🗺️ Roadmap (suggested order)
+## What it does
 
-| Phase | What you do | Output |
-|---|---|---|
-| 1. Scoping | Pick ONE county (e.g. Machakos, Kitui, Makueni — drought-prone, good data availability) and ONE crop (maize is easiest to find yield data for) | `docs/scope.md` |
-| 2. Data collection | Pull NDVI/rainfall via Google Earth Engine; get ward boundaries (GADM); find historical yield data (FAO, KNBS, Kenya Ag & Livestock stats) | Raw data in `data/raw/` |
-| 3. Feature engineering | Aggregate NDVI/rainfall per ward per season; compute anomalies vs. long-term average | `data/processed/features.csv` |
-| 4. Modeling | Baseline (logistic regression) → XGBoost/Random Forest classifier or regressor | `models/` + evaluation notebook |
-| 5. Dashboard | Streamlit app: pick a ward, see risk score + map + historical trend | `app/dashboard.py` |
-| 6. Deployment | Deploy free on Streamlit Community Cloud or Render | Live link |
-| 7. Write-up | Case study: problem → data → approach → result → impact (for your portfolio site/GitHub README) | `docs/case_study.md` |
+1. Pulls **NDVI** (vegetation health, via MODIS satellite imagery) and **rainfall** (via CHIRPS)
+   for Machakos, 2015–2025, using Google Earth Engine
+2. Combines this with **real historical maize yield data from KNBS** (2012–2018, 2020) to train
+   a risk classifier
+3. Predicts a **High Risk / Not High Risk** label for each growing season
+4. Serves it all through a live, interactive dashboard — pick a year, see the trend, see the
+   prediction
 
-**Suggested timeline:** 3–4 weekends if working part-time. Don't aim for perfect accuracy —
-aim for a clean, deployed, well-explained pipeline. That's what gets noticed.
+![dashboard preview](docs/dashboard_screenshot.png)
+*(add a screenshot or GIF of your deployed dashboard here — this is the first thing recruiters look at)*
 
----
+## Results
 
-## 📦 Tech Stack
+| Metric | Value |
+|---|---|
+| Leave-one-out accuracy | **72.7%** |
+| High Risk recall | 0.60 |
+| Not High Risk recall | 0.83 |
 
-- **Data**: Google Earth Engine Python API (`earthengine-api`), NASA POWER / CHIRPS rainfall
-- **Geo**: `geopandas`, `shapely`, ward/county boundaries from GADM or Kenya OpenData
-- **Modeling**: `scikit-learn`, `xgboost`
-- **Dashboard**: `streamlit`, `plotly`, `folium`
-- **Deployment**: Streamlit Community Cloud (free tier) or Render
+With only 11 years of usable data, this isn't a production-grade model — it's a proof that
+the underlying signal is real: NDVI and rainfall anomalies track meaningfully with actual
+recorded yield outcomes. Full breakdown, limitations, and next steps are in the
+**[case study](docs/case_study.md)**.
 
----
+## Tech stack
 
-## 📁 Repo Structure
+| Layer | Tools |
+|---|---|
+| Data | Google Earth Engine (MODIS NDVI, CHIRPS rainfall), KNBS yield statistics |
+| Geospatial | `geopandas`, `folium` |
+| Modeling | `scikit-learn` (logistic regression, leave-one-out CV) |
+| Dashboard | `streamlit`, `plotly` |
+| Deployment | Streamlit Community Cloud |
+
+## Repo structure
 
 ```
 farm-yield-drought-risk/
 ├── data/
-│   ├── raw/            # untouched downloads (NDVI, rainfall, boundaries)
-│   └── processed/       # cleaned feature tables
+│   ├── raw/                          # NDVI, rainfall, and yield source data
+│   └── processed/features_with_labels.csv   # final modeling dataset
 ├── notebooks/
-│   └── 01_data_collection.ipynb
+│   ├── 01_data_collection.ipynb      # pull NDVI + rainfall from Earth Engine
+│   ├── 02_feature_engineering.ipynb  # season-level aggregation + anomalies
+│   └── 03_labels_and_merge.ipynb     # merge yield data, train, evaluate
 ├── src/
-│   ├── gee_utils.py     # Earth Engine data pulling helpers
-│   ├── features.py      # feature engineering functions
-│   └── model.py         # training + evaluation
-├── app/
-│   └── dashboard.py     # Streamlit app
-├── models/              # saved trained models (.pkl)
-├── requirements.txt
-└── README.md
+│   ├── gee_utils.py                  # Earth Engine data-pulling functions
+│   ├── features.py                   # feature engineering + labeling
+│   └── model.py                      # training + evaluation
+├── app/dashboard.py                  # live Streamlit app
+├── models/yield_risk_model.pkl       # trained classifier
+└── docs/case_study.md                # full write-up: problem, data, results, limitations
 ```
 
----
-
-## 🚀 Getting Started
+## Run it yourself
 
 ```bash
+git clone https://github.com/M-Linet/farm-yield-drought-risk.git
+cd farm-yield-drought-risk
+
 python -m venv venv
-source venv/bin/activate   # or venv\Scripts\activate on Windows
+source venv/bin/activate   # venv\Scripts\activate on Windows
 pip install -r requirements.txt
 
-# Authenticate Earth Engine (one-time, free account at earthengine.google.com)
-earthengine authenticate
+earthengine authenticate   # one-time, free account at earthengine.google.com
+
+streamlit run app/dashboard.py
 ```
 
-Then open `notebooks/01_data_collection.ipynb` to start pulling data.
+## Data sources
+
+- **NDVI**: [Google Earth Engine](https://earthengine.google.com/) — MODIS MOD13Q1 (250m, 16-day composites)
+- **Rainfall**: CHIRPS via Earth Engine
+- **Maize yield**: [Kenya National Bureau of Statistics](https://www.knbs.or.ke/) county production data
+- **County boundaries**: [GADM](https://gadm.org/)
+
+## What's next
+
+- Extend to additional counties for a broader, more generalizable model
+- Incorporate soil moisture data alongside NDVI and rainfall
+- Move to higher-resolution Sentinel-2 imagery for finer spatial detail
+- Explore an SMS-based farmer alert system as a real deployment path
 
 ---
-
-## 📊 Data Sources (all free)
-
-- **NDVI / Satellite imagery**: [Google Earth Engine](https://earthengine.google.com/) — Sentinel-2 (10m, 2015+) or MODIS (250m, 2000+, longer history)
-- **Rainfall**: CHIRPS (via Earth Engine) or [NASA POWER](https://power.larc.nasa.gov/)
-- **Administrative boundaries**: [GADM](https://gadm.org/) (county/ward shapefiles for Kenya)
-- **Historical yield/production data**: [Kenya National Bureau of Statistics](https://www.knbs.or.ke/), [FAOSTAT](https://www.fao.org/faostat/)
-- **Drought monitoring reference**: [Kenya Meteorological Department](https://meteo.go.ke/), NDMA drought bulletins
-
----
-
-## 💡 Portfolio Framing Tips
-
-- Lead your README/case study with the **problem and impact**, not the code.
-- Include a screenshot or GIF of the deployed dashboard at the top.
-- Be honest about model limitations (data sparsity, ground-truth yield data gaps) — this shows
-  maturity, not weakness.
-- Mention this could plug into NDMA or county early-warning systems — ties it to a real institution.
+*Built as part of a data science portfolio focused on ML, geospatial analysis, and
+socially-relevant applications for Kenya.*
