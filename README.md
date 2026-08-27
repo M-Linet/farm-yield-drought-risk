@@ -3,7 +3,7 @@
 **Predicting maize yield risk in a drought-prone Kenyan county using satellite vegetation
 data, rainfall records, and machine learning — deployed as a live, interactive dashboard.**
 
-🔗 **[Live Dashboard](#)** *(add your Streamlit Community Cloud link here)*
+🔗 **[Live Dashboard](https://farm-yield-drought-risk-js3rp2hbuwo5cgvnqdxfux.streamlit.app/)** 
 📄 **[Full Case Study](docs/case_study.md)**
 
 ---
@@ -28,7 +28,6 @@ flag drought/yield risk early enough to matter?**
    prediction
 
 ![dashboard preview](docs/dashboard_screenshot.png)
-*(add a screenshot or GIF of your deployed dashboard here — this is the first thing recruiters look at)*
 
 ## Results
 
@@ -95,7 +94,7 @@ streamlit run app/dashboard.py
 - **Maize yield**: [Kenya National Bureau of Statistics](https://www.knbs.or.ke/) county production data
 - **County boundaries**: [GADM](https://gadm.org/)
 
-## What's next
+## What's next I am opting to do the following:
 
 - Extend to additional counties for a broader, more generalizable model
 - Incorporate soil moisture data alongside NDVI and rainfall
