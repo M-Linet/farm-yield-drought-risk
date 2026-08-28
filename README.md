@@ -1,16 +1,16 @@
-# 🌾 Machakos Farm Yield & Drought Risk Model
+# Machakos Farm Yield & Drought Risk Model
 
 **Predicting maize yield risk in a drought-prone Kenyan county using satellite vegetation
-data, rainfall records, and machine learning — deployed as a live, interactive dashboard.**
+data, rainfall records, and machine learning deployed as a live, interactive dashboard.**
 
-🔗 **[Live Dashboard](https://farm-yield-drought-risk-js3rp2hbuwo5cgvnqdxfux.streamlit.app/)** 
-📄 **[Full Case Study](docs/case_study.md)**
+ **[Live Dashboard](https://farm-yield-drought-risk-js3rp2hbuwo5cgvnqdxfux.streamlit.app/)** 
+ **[Full Case Study](docs/case_study.md)**
 
 ---
 
 ## The problem
 
-Machakos County is semi-arid and highly rainfall-dependent — maize yields here have swung
+Machakos County is semi-arid and highly rainfall-dependent, maize yields here have swung
 from as low as **0.31 MT/ha to as high as 0.97 MT/ha** across recent years. Farmers, county
 agriculture officers, and NGOs typically find out a season has failed only after harvest.
 
@@ -37,7 +37,7 @@ flag drought/yield risk early enough to matter?**
 | High Risk recall | 0.60 |
 | Not High Risk recall | 0.83 |
 
-With only 11 years of usable data, this isn't a production-grade model — it's a proof that
+With only 11 years of usable data, it's a proof that
 the underlying signal is real: NDVI and rainfall anomalies track meaningfully with actual
 recorded yield outcomes. Full breakdown, limitations, and next steps are in the
 **[case study](docs/case_study.md)**.
@@ -102,5 +102,3 @@ streamlit run app/dashboard.py
 - Explore an SMS-based farmer alert system as a real deployment path
 
 ---
-*Built as part of a data science portfolio focused on ML, geospatial analysis, and
-socially-relevant applications for Kenya.*
