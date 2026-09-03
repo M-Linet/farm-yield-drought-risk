@@ -78,5 +78,4 @@ low rainfall anomalies consistently tracked toward the High Risk proxy label.
 
 ## Links
 
-- Live dashboard: [add your Streamlit Community Cloud link here]
 - Code: https://github.com/M-Linet/farm-yield-drought-risk
