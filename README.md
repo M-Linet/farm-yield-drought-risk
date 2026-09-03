@@ -48,7 +48,7 @@ recorded yield outcomes. Full breakdown, limitations, and next steps are in the
 |---|---|
 | Data | Google Earth Engine (MODIS NDVI, CHIRPS rainfall), KNBS yield statistics |
 | Geospatial | `geopandas`, `folium` |
-| Modeling | `scikit-learn` (logistic regression, leave-one-out CV) |
+| Modeling | `scikit-learn` (logistic regression) |
 | Dashboard | `streamlit`, `plotly` |
 | Deployment | Streamlit Community Cloud |
 
