@@ -1,7 +1,7 @@
 """
 dashboard.py
-Streamlit app: view Machakos's NDVI/rainfall trend and a LIVE model-predicted
-yield-risk category, using the trained model rather than stored historical labels.
+Streamlit app: view Machakos's NDVI/rainfall trend and the category a small
+demonstration model gives each season.
 
 Run with: streamlit run app/dashboard.py
 """
@@ -17,7 +17,13 @@ import os
 st.set_page_config(page_title="Kenya Farm Yield & Drought Risk", layout="wide")
 
 st.title("🌾 Machakos Farm Yield & Drought Risk Dashboard")
-st.caption("Live model predictions from NDVI + rainfall features, trained on real KNBS yield records")
+st.caption("Satellite vegetation and rainfall for 11 seasons, with recorded maize yields for 5 of them")
+st.warning(
+    "Correction, December 2026: earlier versions of this page showed the two risk categories the wrong way round. "
+    "The model also has no demonstrated skill. Six of its 11 training labels were calculated from the same "
+    "satellite data it uses as input, and it gets only 2 of the 5 seasons with recorded yields right. "
+    "Do not use it to judge drought or yield risk."
+)
 
 # --- Load data and model ---
 DATA_PATH = "data/processed/features_with_labels.csv"
@@ -36,10 +42,10 @@ model = joblib.load(MODEL_PATH)
 
 FEATURE_COLS = ["ndvi_mean", "rainfall_mm_mean", "ndvi_mean_anomaly", "rainfall_mm_mean_anomaly"]
 
-# Run live predictions for every row, using the same features the model was trained on
+# The model was trained with LabelEncoder, which sorts names: 0 = High Risk, 1 = Not High Risk
 X_all = df[FEATURE_COLS]
 df["predicted_risk_binary"] = model.predict(X_all)
-df["predicted_risk_label"] = df["predicted_risk_binary"].map({1: "High Risk", 0: "Not High Risk"})
+df["predicted_risk_label"] = df["predicted_risk_binary"].map({0: "High Risk", 1: "Not High Risk"})
 
 st.sidebar.header("Select year")
 selected_year = st.sidebar.selectbox("Season year", sorted(df["year"].unique(), reverse=True))
@@ -61,11 +67,11 @@ with col1:
     st.plotly_chart(fig2, use_container_width=True)
 
 with col2:
-    st.subheader(f"Live model prediction — {selected_year}")
+    st.subheader(f"Model output for {selected_year}")
     predicted = row["predicted_risk_label"]
     pred_color = {"Not High Risk": "green", "High Risk": "red"}.get(predicted, "gray")
     st.markdown(f"### :{pred_color}[{predicted}]")
-    st.caption("This is the model's live prediction from NDVI + rainfall features — not a stored label.")
+    st.caption("For demonstration only. The model was trained on this season, so this is not a forecast.")
 
     st.divider()
 
@@ -78,7 +84,7 @@ with col2:
     else:
         st.write(f"Historical label: **{historical}** (estimated from anomaly, no yield record)")
 
-    match = "✅ Matches" if (predicted == "High Risk") == (historical == "High Risk") else "⚠️ Differs from"
+    match = "Matches" if (predicted == "High Risk") == (historical == "High Risk") else "Differs from"
     st.caption(f"{match} the historical/proxy label for this year")
 
     st.divider()
@@ -98,6 +104,6 @@ st.divider()
 st.caption(
     "Data sources: MODIS NDVI and CHIRPS rainfall via Google Earth Engine. "
     "Maize yield data from KNBS (2012–2018, 2020). Model: logistic regression, "
-    "trained on 11 seasons, leave-one-out accuracy ~73%. "
-    "This is a portfolio demo project — not an operational early-warning tool."
+    "trained on 11 seasons, only 5 with recorded yields. In leave-one-out testing it got 2 of those 5 right. "
+    "This is a portfolio demo project, not an early warning tool."
 )
