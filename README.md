@@ -1,7 +1,11 @@
 # Machakos Farm Yield & Drought Risk Model
 
-**Predicting maize yield risk in a drought-prone Kenyan county using satellite vegetation
-data, rainfall records, and machine learning deployed as a live, interactive dashboard.**
+**An exploratory look at satellite vegetation, rainfall and maize yields in a drought-prone
+Kenyan county, and at why this dataset is too small to predict yield risk.**
+
+> **Correction, December 2026.** An earlier version reported 72.7% accuracy as evidence that the
+> satellite signal predicts yield. It does not show that. See [Results](#results). The dashboard also
+> showed the two risk categories the wrong way round, which is now fixed.
 
  **[Live Dashboard](https://farm-yield-drought-risk-js3rp2hbuwo5cgvnqdxfux.streamlit.app/)** 
  **[Full Case Study](docs/case_study.md)**
@@ -21,25 +25,28 @@ flag drought/yield risk early enough to matter?**
 
 1. Pulls **NDVI** (vegetation health, via MODIS satellite imagery) and **rainfall** (via CHIRPS)
    for Machakos, 2015–2025, using Google Earth Engine
-2. Combines this with **real historical maize yield data from KNBS** (2012–2018, 2020) to train
-   a risk classifier
-3. Predicts a **High Risk / Not High Risk** label for each growing season
-4. Serves it all through a live, interactive dashboard — pick a year, see the trend, see the
-   prediction
-
-![dashboard preview](docs/dashboard_screenshot.png)
+2. Adds maize yields from KNBS. Only 5 of the 11 seasons (2015 to 2018, and 2020) have one
+3. Labels those 5 seasons from recorded yield, and the other 6 from the satellite data itself
+4. Fits a small logistic regression and shows the seasons in an interactive dashboard
 
 ## Results
 
-| Metric | Value |
-|---|---|
-| Leave-one-out accuracy | **72.7%** |
-| High Risk recall | 0.60 |
-| Not High Risk recall | 0.83 |
+**The model has no demonstrated ability to predict yield risk.**
 
-With only 11 years of usable data, it's a proof that
-the underlying signal is real: NDVI and rainfall anomalies track meaningfully with actual
-recorded yield outcomes. Full breakdown, limitations, and next steps are in the
+| Leave-one-out test | Correct |
+|---|---|
+| All 11 seasons | 8 (72.7%) |
+| 6 seasons labelled from the satellite data | 6 |
+| **5 seasons labelled from recorded yields** | **2** |
+
+- **Target leakage.** Six labels were calculated from the same NDVI and rainfall values the model
+  uses as inputs, so getting them right shows only that it recovered the labelling rule.
+- **Swapped recall.** The first version listed the class names in the wrong order. High Risk recall
+  over all 11 seasons is 0.83 and Not High Risk recall is 0.60, not the reverse.
+- **The real seasons do not show the expected pattern.** Across the five recorded yields, greener
+  seasons had lower yields (correlation -0.62). Five points are too few to conclude anything.
+
+Run `python src/evaluate.py` to reproduce these figures. More detail is in the
 **[case study](docs/case_study.md)**.
 
 ## Tech stack
@@ -66,7 +73,8 @@ farm-yield-drought-risk/
 ├── src/
 │   ├── gee_utils.py                  # Earth Engine data-pulling functions
 │   ├── features.py                   # feature engineering + labeling
-│   └── model.py                      # training + evaluation
+│   ├── model.py                      # training functions
+│   └── evaluate.py                   # reproduces the results above
 ├── app/dashboard.py                  # live Streamlit app
 ├── models/yield_risk_model.pkl       # trained classifier
 └── docs/case_study.md                # full write-up: problem, data, results, limitations
@@ -94,11 +102,9 @@ streamlit run app/dashboard.py
 - **Maize yield**: [Kenya National Bureau of Statistics](https://www.knbs.or.ke/) county production data
 - **County boundaries**: [GADM](https://gadm.org/)
 
-## What's next I am opting to do the following:
+## What a sound version needs
 
-- Extend to additional counties for a broader, more generalizable model
-- Incorporate soil moisture data alongside NDVI and rainfall
-- Move to higher-resolution Sentinel-2 imagery for finer spatial detail
-- Explore an SMS-based farmer alert system as a real deployment path
-
----
+- Recorded yields for many counties and years, so that every label is real
+- Yield in tonnes per hectare as the target, instead of risk categories
+- Testing on years and counties the model has not seen
+- A comparison with a simple baseline, such as each county's average yield

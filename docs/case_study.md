@@ -41,40 +41,38 @@ season.
 
 ## Results
 
-- **Leave-one-out accuracy: 72.7%** (8 of 11 years correctly classified)
-- **Not High Risk**: precision 0.71, recall 0.83
-- **High Risk**: precision 0.75, recall 0.60
+> **Corrected in December 2026.** The first version treated 72.7% accuracy as a sign of real skill
+> and reported the two recall figures the wrong way round.
 
-The recall gap is the most important number here: the model **misses 2 of 5 actual
-high-risk years**. In a real early-warning context, a missed drought year is the costlier
-error — this is a genuine limitation of the current model, not a footnote.
+- **All 11 seasons:** 8 correct (72.7%)
+- **6 seasons with proxy labels:** 6 correct
+- **5 seasons with recorded yields:** 2 correct
 
-NDVI and rainfall moved together with yield in intuitively sensible ways: 2015 (the best
-recorded yield, 0.97 MT/ha) also had strong rainfall in the satellite record, and years with
-low rainfall anomalies consistently tracked toward the High Risk proxy label.
+The proxy labels were calculated from the NDVI and rainfall anomalies that the model also receives
+as inputs. This is target leakage: the model can score well on those seasons by recovering the
+labelling rule. The five recorded yields are the only fair test, and the model does poorly on them.
+
+Over all 11 seasons, High Risk recall is 0.83 and Not High Risk recall is 0.60.
+
+Within the five recorded seasons, higher NDVI went with lower yield (correlation -0.62), and rainfall
+had a weak negative correlation (-0.20). Five points cannot establish a relationship either way.
 
 ## Limitations
 
 - **Only 5 of 11 years have real ground-truth yield labels**; the rest rely on an anomaly-based
-  proxy, which is a reasonable stand-in but not verified against actual harvest outcomes.
-- **11 data points total** is a small sample for any classifier — leave-one-out accuracy should
-  be read as a directional signal of feature usefulness, not a production-grade performance
-  guarantee.
+  proxy calculated from the model's own inputs, which makes accuracy on those years meaningless.
+- **11 data points total**, with 5 real outcomes, is too few to train or judge a classifier.
 - **250m MODIS resolution** averages across many smallholder plots — it can miss localized
   crop stress that finer-resolution Sentinel-2 imagery might catch.
 - **2019 is missing entirely** from the public yield dataset used here.
 - The **March–August season window is a general approximation**, not verified against
   Machakos-specific agronomic calendars.
 
-## Impact / Next Steps
+## Next steps
 
-- With more historical yield years (or ward-level rather than county-level yield data), the
-  same pipeline could support **NDMA drought early-warning bulletins** or **county-level
-  agricultural planning**.
-- Natural extensions: add more counties for a broader model, incorporate soil moisture data,
-  or move to Sentinel-2 NDVI for finer spatial resolution.
-- A simple **SMS alert system** for farmers in flagged high-risk seasons would be a compelling
-  next layer, turning this from a dashboard into an actionable tool.
+The model should not inform farmers, bulletins or planning. A sound version needs recorded yields for
+many counties and years, yield itself as the target, testing on unseen years, and a simple baseline
+to beat.
 
 ## Links
 
